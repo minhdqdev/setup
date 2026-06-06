@@ -1,0 +1,33 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh"
+  },	  
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/minhdqdev/bin/claude-agent-stop.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "effortLevel": "xhigh",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "dark",
+  "mcpServers": {
+    "n8n": {
+      "type": "http",
+      "url": "https://n8n.internal.minhdq.dev/mcp-server/http",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyNTAyZDJkMC1lMGE5LTRjZTUtYTU0My1lMjVhMzAyNzRhY2IiLCJpc3MiOiJuOG4iLCJhdWQiOiJtY3Atc2VydmVyLWFwaSIsImp0aSI6IjRlN2ZhYzYzLTkzNDMtNDAwZC04MTJhLTM0M2MxOTNlYzRlNiIsImlhdCI6MTc3OTI5Mjc4MX0.Jr81r6ceyhxQ8yZ8ZXA7MxM8Cd3cVz-1Y5ww0Coc12s"
+      }
+    }
+  },
+  "model": "sonnet"
+}
