@@ -13,8 +13,8 @@ usage() {
 ${C_BOLD}setup${C_RESET} - idempotent development environment setup
 
 ${C_BOLD}USAGE${C_RESET}
-    ./setup.sh [options]              auto-detect this machine
-    cd ubuntu && ./setup.sh           run a specific platform explicitly
+    ./setup.sh [options]              macOS, Ubuntu/Debian and WSL2 are detected
+                                      automatically
 
 ${C_BOLD}MODES${C_RESET}
     (default)          apply changes to reach the desired state
@@ -121,12 +121,6 @@ main() {
   parse_args "$@"
   detect_os
   assert_supported_linux
-
-  # The per-OS wrappers set SETUP_EXPECT_OS so that `cd macos && ./setup.sh` on a
-  # Linux box fails loudly instead of applying the wrong platform's steps.
-  if [ -n "${SETUP_EXPECT_OS:-}" ] && [ "$SETUP_EXPECT_OS" != "$SETUP_OS" ]; then
-    die "this is the $SETUP_EXPECT_OS entry point but the machine is $SETUP_OS; run $SETUP_OS/setup.sh (or ../setup.sh to auto-detect)"
-  fi
 
   if [ "$SETUP_MODE" = list ]; then list_modules; exit 0; fi
 

@@ -1,7 +1,7 @@
 # setup
 
 Everything needed to bring a development machine up from nothing — commands and
-CLI tooling, not vendored binaries. One idempotent script per platform.
+CLI tooling, not vendored binaries. One idempotent script, any platform.
 
 ```sh
 git clone git@github.com:minhdqdev/setup.git ~/Projects/setup
@@ -12,14 +12,9 @@ cd ~/Projects/setup
 ./setup.sh --doctor     # verify an existing machine
 ```
 
-Or target a platform explicitly, which is the same runner behind a guard that
-refuses to run on the wrong OS:
-
-```sh
-cd macos  && ./setup.sh
-cd ubuntu && ./setup.sh
-cd wsl2   && ./setup.sh
-```
+The platform is detected from `uname` plus `/etc/os-release`, so there is one
+entry point rather than one per OS. Supported targets are macOS, Ubuntu/Debian
+and WSL2; anything else stops with a clear error instead of guessing.
 
 ## Idempotency
 
@@ -53,8 +48,7 @@ timestamped directory per run:
 ## Layout
 
 ```
-setup.sh                 auto-detecting entry point
-macos/ ubuntu/ wsl2/     per-platform entry points (guarded wrappers)
+setup.sh                 the entry point; detects the platform itself
 lib/
   log.sh                 output + the changed/ok/failed counters
   os.sh                  platform detection, sudo pre-flight

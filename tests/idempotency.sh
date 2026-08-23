@@ -18,7 +18,7 @@ ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; pass=$((pass + 1)); }
 bad()  { printf '  \033[31m✗\033[0m %s\n' "$*"; fail=$((fail + 1)); }
 
 printf '\n\033[1m1. syntax\033[0m\n'
-for f in "$ROOT"/setup.sh "$ROOT"/lib/*.sh "$ROOT"/modules/*.sh "$ROOT"/*/setup.sh "$ROOT"/dotfiles/shell/*.sh; do
+for f in "$ROOT"/setup.sh "$ROOT"/lib/*.sh "$ROOT"/modules/*.sh "$ROOT"/dotfiles/shell/*.sh; do
   [ -f "$f" ] || continue
   if bash -n "$f" 2>"$LOG_DIR/syntax.err"; then
     ok "bash -n ${f#$ROOT/}"
