@@ -1,0 +1,9 @@
+# Language runtimes managed by mise, one "tool@version" per line.
+# `mise use -g` is idempotent: re-running it with the same version is a no-op.
+#
+# Pin real versions for anything a project depends on; `lts`/`latest` are fine
+# for a workstation where you want to drift forward.
+
+node@lts
+python@3.12
+go@latest

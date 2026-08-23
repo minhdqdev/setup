@@ -1,0 +1,17 @@
+# Global gitignore: things that should never be committed from any machine.
+
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.direnv/
+.venv/
+__pycache__/
+node_modules/
+.idea/
+.vscode/
+
+# Local secrets. Named so an accidental `git add -A` cannot pick them up.
+*.local.env
+.env.local
+secrets.env

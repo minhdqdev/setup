@@ -1,0 +1,20 @@
+# Never commit real credentials. The only secrets artefact in this repo is the
+# .example template; the live file lives at ~/.config/setup/secrets.env.
+secrets.env
+*.local.env
+.env
+.env.*
+!.env.example
+
+# Claude Code local state. settings.example.json is the tracked template.
+.claude/settings.json
+.claude/settings.local.json
+
+# Editor / OS noise
+.DS_Store
+*.swp
+*.swo
+
+# Run artefacts
+*.setup-tmp.*
+*.setup-bak.*

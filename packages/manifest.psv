@@ -1,0 +1,61 @@
+# Tool manifest. One row per logical tool, pipe-separated:
+#
+#   name | check-command | profiles | linux-source | macos-source
+#
+# profiles  comma-separated; a tool installs when any of its profiles is selected.
+#           core   always installed, the baseline shell experience
+#           dev    editor / language tooling
+#           cloud  kubernetes + homelab ops stack
+#           extra  nice to have, opt in with --profile extra
+#
+# sources   apt:<pkg>    install with apt-get (preferred on Linux)
+#           brew:<pkg>   install with Homebrew
+#           cask:<pkg>   install with Homebrew Cask (macOS GUI apps)
+#           special:     handled by an install_<name> function in modules/
+#           skip:        not applicable on this platform (already built in)
+#
+# The rule of thumb is "apt first, brew for the gaps": brew appears on Linux only
+# where apt has no package at all, or ships one too old to be useful.
+
+# --- core ---------------------------------------------------------------------
+git          | git         | core  | apt:git              | skip:
+curl         | curl        | core  | apt:curl             | skip:
+wget         | wget        | core  | apt:wget             | brew:wget
+zsh          | zsh         | core  | apt:zsh              | skip:
+tmux         | tmux        | core  | apt:tmux             | brew:tmux
+jq           | jq          | core  | apt:jq               | brew:jq
+tree         | tree        | core  | apt:tree             | brew:tree
+unzip        | unzip       | core  | apt:unzip            | skip:
+gnupg        | gpg         | core  | apt:gnupg            | brew:gnupg
+ripgrep      | rg          | core  | apt:ripgrep          | brew:ripgrep
+fd           | fd          | core  | apt:fd-find          | brew:fd
+bat          | bat         | core  | apt:bat              | brew:bat
+# apt's fzf lags many releases behind and misses the newer preview/keybind flags.
+fzf          | fzf         | core  | brew:fzf             | brew:fzf
+buildtools   | cc          | core  | apt:build-essential  | special:
+
+# --- dev ----------------------------------------------------------------------
+neovim       | nvim        | dev   | brew:neovim          | brew:neovim
+lazygit      | lazygit     | dev   | brew:lazygit         | brew:lazygit
+tree-sitter  | tree-sitter | dev   | brew:tree-sitter-cli | brew:tree-sitter-cli
+gh           | gh          | dev   | apt:gh               | brew:gh
+shellcheck   | shellcheck  | dev   | apt:shellcheck       | brew:shellcheck
+shfmt        | shfmt       | dev   | brew:shfmt           | brew:shfmt
+direnv       | direnv      | dev   | apt:direnv           | brew:direnv
+mise         | mise        | dev   | special:             | special:
+uv           | uv          | dev   | special:             | special:
+
+# --- cloud --------------------------------------------------------------------
+kubectl      | kubectl     | cloud | special:             | brew:kubernetes-cli
+helm         | helm        | cloud | special:             | brew:helm
+k9s          | k9s         | cloud | brew:k9s             | brew:k9s
+argocd       | argocd      | cloud | special:             | brew:argocd
+docker       | docker      | cloud | special:             | cask:docker
+ansible      | ansible     | cloud | apt:ansible          | brew:ansible
+
+# --- extra --------------------------------------------------------------------
+eza          | eza         | extra | brew:eza             | brew:eza
+zoxide       | zoxide      | extra | apt:zoxide           | brew:zoxide
+delta        | delta       | extra | brew:git-delta       | brew:git-delta
+yq           | yq          | extra | brew:yq              | brew:yq
+htop         | htop        | extra | apt:htop             | brew:htop

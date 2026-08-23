@@ -1,0 +1,55 @@
+# Shared git configuration, pulled into ~/.gitconfig with an [include].
+# Identity (user.name / user.email) deliberately lives in ~/.gitconfig only, so
+# this file stays machine- and identity-independent.
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[fetch]
+	prune = true
+	pruneTags = true
+
+[push]
+	default = current
+	autoSetupRemote = true
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	mnemonicPrefix = true
+	renames = true
+
+[merge]
+	conflictStyle = zdiff3
+
+[rebase]
+	autoStash = true
+	autoSquash = true
+
+[rerere]
+	enabled = true
+
+[branch]
+	sort = -committerdate
+
+[column]
+	ui = auto
+
+[log]
+	date = iso
+
+[core]
+	excludesFile = ~/.config/git/ignore
+
+[alias]
+	st = status --short --branch
+	co = checkout
+	sw = switch
+	br = branch
+	lg = log --oneline --graph --decorate
+	last = log -1 HEAD --stat
+	unstage = restore --staged
+	amend = commit --amend --no-edit
