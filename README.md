@@ -75,7 +75,7 @@ Run in order; each is independently selectable with `--only` / `--skip`.
 | `git` | Shared config via `[include]`, global gitignore |
 | `tmux` | Managed block in `~/.tmux.conf` |
 | `neovim` | LazyVim bootstrap, shared options, python provider venv |
-| `runtimes` | node / python / go through mise |
+| `runtimes` | node / python / go through mise (see below) |
 | `secrets` | Secret scaffolding outside git, plus a plaintext-credential scan |
 
 ## Profiles
@@ -94,6 +94,29 @@ Select with `-p/--profile`; the default is `core,dev`.
 ./setup.sh -p all                # everything
 ./setup.sh --only shell,tmux     # just those two modules
 ```
+
+## Language runtimes
+
+mise is the single version manager — there is deliberately no nvm, pyenv or
+gvm here. Versions live in `packages/runtimes.txt`:
+
+```
+node@lts
+python@3.12
+go@latest
+```
+
+`mise use --global` is idempotent, so re-running costs nothing once a version is
+installed. The module treats a runtime as satisfied only when it is both pinned
+in the global config *and* actually installed — checking the pin alone would
+skip the download forever for a config entry whose runtime never landed.
+
+Running nvm alongside mise is not harmless: both put a `node` on PATH, so which
+one wins depends on shell init order, and global npm packages installed under
+one are invisible to the other. `--doctor` therefore flags a leftover `~/.nvm`,
+lists the global packages that need reinstalling under mise's node first, and
+leaves the removal to you — deleting a runtime behind your back is not something
+a setup script should do.
 
 ## Adding a tool
 
