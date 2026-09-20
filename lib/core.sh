@@ -5,7 +5,8 @@ SETUP_MODE=apply          # apply | check | doctor
 SETUP_PROFILES=""
 SETUP_ONLY=""
 SETUP_SKIP=""
-SETUP_VERBOSE=0
+SETUP_VERBOSE=1
+SETUP_INTERACTIVE=1
 SETUP_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/setup"
 
 usage() {
@@ -27,8 +28,14 @@ ${C_BOLD}OPTIONS${C_RESET}
     -o, --only LIST    run only these modules
     -s, --skip LIST    skip these modules
     -l, --list         list available modules and profiles, then exit
-    -v, --verbose      show the commands being run
+    -v, --verbose      show the commands being run (default: on)
+    -q, --quiet        hide command output; only show pass/fail summaries
+    -y, --yes          don't ask before each module; run them all
     -h, --help         show this help
+
+Modules are run interactively by default: each one asks for confirmation before
+it applies anything (skipped automatically when stdin isn't a terminal, e.g. CI).
+Answer 'a' at any prompt to stop asking and run everything remaining.
 
 ${C_BOLD}EXAMPLES${C_RESET}
     ./setup.sh --check                    # safe dry run, changes nothing
@@ -55,6 +62,8 @@ parse_args() {
       -s|--skip)         SETUP_SKIP="$2"; shift ;;
       --skip=*)          SETUP_SKIP="${1#*=}" ;;
       -v|--verbose)      SETUP_VERBOSE=1 ;;
+      -q|--quiet)        SETUP_VERBOSE=0 ;;
+      -y|--yes)          SETUP_INTERACTIVE=0 ;;
       -l|--list)         SETUP_MODE=list ;;
       -h|--help)         usage; exit 0 ;;
       *)                 die "unknown option: $1 (try --help)" ;;
@@ -63,7 +72,29 @@ parse_args() {
   done
   [ -n "$SETUP_PROFILES" ] || SETUP_PROFILES="core,dev"
   [ "$SETUP_PROFILES" = all ] && SETUP_PROFILES="core,dev,cloud,extra"
-  export SETUP_MODE SETUP_PROFILES SETUP_VERBOSE
+  export SETUP_MODE SETUP_PROFILES SETUP_VERBOSE SETUP_INTERACTIVE
+}
+
+# Ask before running a module. Returns 0 to run it, 1 to skip. Auto-yes when
+# not interactive, not in apply mode, or stdin isn't a terminal (CI/pipes).
+module_confirm() {
+  local name="$1" desc="$2" ans
+  [ "$SETUP_MODE" = apply ] || return 0
+  [ "$SETUP_INTERACTIVE" = 1 ] || return 0
+  [ -t 0 ] || return 0
+  while true; do
+    printf '    %s?%s run module %s%s%s%s%s %s[Y/n/a/q]%s ' \
+      "$C_CYAN" "$C_RESET" "$C_BOLD" "$name" "$C_RESET" \
+      "$C_DIM" "${desc:+ - $desc}" "$C_RESET" "$C_RESET"
+    read -r ans
+    case "$ans" in
+      ''|y|Y) return 0 ;;
+      n|N)    return 1 ;;
+      a|A)    SETUP_INTERACTIVE=0; return 0 ;;
+      q|Q)    printf '\naborted by user\n'; exit 130 ;;
+      *)      printf '    please answer y, n, a (all) or q (quit)\n' ;;
+    esac
+  done
 }
 
 # Module files are modules/NN-name.sh; NN fixes the order, name is the handle.
@@ -109,6 +140,10 @@ run_modules() {
       continue
     fi
     log_section "$name"
+    if ! module_confirm "$name" "$(sed -n 's/^# desc: //p' "$f" | head -1)"; then
+      log_skip "module $name (skipped by user)"
+      continue
+    fi
     # A failing module must not abort the whole run; report and carry on so one
     # broken step cannot leave the machine half configured.
     if ! "$fn"; then

@@ -1,0 +1,5 @@
+shell-integration-features = ssh-env,ssh-terminfo
+theme = "GitHub Dark Dimmed"
+font-family = "JetBrainsMono NFM Regular"
+background-opacity = 0.9
+background-blur = 90

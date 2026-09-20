@@ -74,6 +74,7 @@ Run in order; each is independently selectable with `--only` / `--skip`.
 | `shell` | zsh, oh-my-zsh + plugins, a managed block in `~/.zshrc` |
 | `git` | Shared config via `[include]`, global gitignore |
 | `tmux` | Managed block in `~/.tmux.conf` |
+| `ghostty` | Managed block in Ghostty's config file (skipped if not installed) |
 | `neovim` | LazyVim bootstrap, shared options, python provider venv |
 | `runtimes` | node / python / go through mise (see below) |
 | `secrets` | Secret scaffolding outside git, plus a plaintext-credential scan |
